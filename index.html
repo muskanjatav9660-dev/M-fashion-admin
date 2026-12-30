@@ -1,496 +1,66 @@
-
-<!DOCTYPE html>
-<html lang="hi">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Muskan Fashion | Admin Panel</title>
-
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: Arial, sans-serif;
-      background: #fff8f6;
-      color: #33252a;
-    }
-
-    header {
-      background: #4b202e;
-      color: white;
-      padding: 20px 16px;
-      text-align: center;
-    }
-
-    header h1 {
-      font-size: 25px;
-      letter-spacing: 1px;
-    }
-
-    header p {
-      margin-top: 6px;
-      color: #f6dce3;
-      font-size: 13px;
-    }
-
-    main {
-      width: min(900px, 94%);
-      margin: 24px auto;
-    }
-
-    .card {
-      background: white;
-      padding: 22px;
-      margin-bottom: 22px;
-      border-radius: 14px;
-      box-shadow: 0 4px 18px #572b3510;
-      border: 1px solid #f0dfe3;
-    }
-
-    h2 {
-      font-size: 20px;
-      margin-bottom: 18px;
-      color: #672c41;
-    }
-
-    input, textarea {
-      display: block;
-      width: 100%;
-      padding: 13px;
-      margin: 11px 0;
-      border: 1px solid #e2cbd2;
-      border-radius: 8px;
-      font: inherit;
-      background: #fffdfd;
-    }
-
-    textarea {
-      resize: vertical;
-      min-height: 85px;
-    }
-
-    button {
-      border: 0;
-      border-radius: 8px;
-      padding: 12px 17px;
-      font-size: 15px;
-      cursor: pointer;
-      font-weight: bold;
-    }
-
-    .primary {
-      width: 100%;
-      background: #8d3d59;
-      color: white;
-    }
-
-    .google {
-      width: 100%;
-      background: white;
-      color: #333;
-      border: 1px solid #ddd;
-    }
-
-    .logout {
-      background: #f1e4e8;
-      color: #702d43;
-      margin-top: 12px;
-    }
-
-    .delete {
-      background: #a51d38;
-      color: white;
-      margin-top: 10px;
-    }
-
-    .product {
-      display: flex;
-      gap: 15px;
-      align-items: flex-start;
-      border-bottom: 1px solid #eee;
-      padding: 16px 0;
-    }
-
-    .product img {
-      width: 95px;
-      height: 110px;
-      object-fit: contain;
-      border-radius: 8px;
-      background: #fff7f8;
-    }
-
-    .product-info {
-      flex: 1;
-      min-width: 0;
-      overflow-wrap: anywhere;
-    }
-
-    .product-info h3 {
-      font-size: 16px;
-      margin-bottom: 7px;
-    }
-
-    .product-info p {
-      font-size: 14px;
-      margin-top: 5px;
-    }
-
-    .product-info a {
-      display: inline-block;
-      margin-top: 8px;
-      color: #8d3d59;
-    }
-
-    .muted {
-      color: #76666c;
-      font-size: 14px;
-      line-height: 1.6;
-    }
-
-    #dashboard, #loading {
-      display: none;
-    }
-
-    #status {
-      white-space: pre-wrap;
-      margin-top: 13px;
-      font-size: 14px;
-      overflow-wrap: anywhere;
-    }
-
-    .success { color: #167445; }
-    .error { color: #b42335; }
-
-    @media (max-width: 480px) {
-      .card { padding: 16px; }
-      .product img {
-        width: 76px;
-        height: 95px;
-      }
-    }
-  </style>
-</head>
-
-<body>
-<header>
-  <h1>Muskan Fashion</h1>
-  <p>Secure Admin Dashboard</p>
-</header>
-
-<main>
-  <section class="card" id="loginBox">
-    <h2>Admin Login</h2>
-    <p class="muted">
-      केवल अधिकृत Google अकाउंट से लॉगिन करें।
-    </p>
-    <br>
-    <button class="google" id="loginBtn">
-      🌐 Sign in with Google
-    </button>
-    <p id="loginStatus" class="muted"></p>
-  </section>
-
-  <section class="card" id="loading">
-    कृपया प्रतीक्षा करें...
-  </section>
-
-  <section id="dashboard">
-    <div class="card">
-      <h2>Admin Dashboard</h2>
-      <p id="adminEmail" class="muted"></p>
-      <button class="logout" id="logoutBtn">Logout</button>
-    </div>
-
-    <div class="card">
-      <h2>नया प्रोडक्ट जोड़ें</h2>
-
-      <form id="productForm">
-        <input id="name" placeholder="Product का नाम" required
-               maxlength="120">
-
-        <input id="price" type="number" placeholder="कीमत (₹)"
-               min="0" step="0.01" required>
-
-        <input id="image" type="url"
-               placeholder="Product Photo का HTTPS URL" required>
-
-        <input id="affiliate" type="url"
-               placeholder="Affiliate Shopping Link" required>
-
-        <textarea id="description"
-                  placeholder="Product Description"
-                  maxlength="2000"></textarea>
-
-        <button class="primary" type="submit" id="saveBtn">
-          Save Product
-        </button>
-      </form>
-
-      <p id="status"></p>
-    </div>
-
-    <div class="card">
-      <h2>आपके प्रोडक्ट</h2>
-      <p class="muted">यहाँ से जोड़े गए प्रोडक्ट देख और डिलीट कर सकते हैं।</p>
-      <div id="productList">प्रोडक्ट लोड हो रहे हैं...</div>
-    </div>
-  </section>
-</main>
-
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f6dce7"><title>Muskan Fashion | Admin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fffaf7;color:#17131a;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif}.top{background:#17131a;color:#fff;padding:14px 18px;font-weight:900}.top span{color:#f18ab8}.wrap{max-width:1000px;margin:24px auto;padding:0 16px}.panel{background:#fff;border:1px solid #f0e4e9;border-radius:18px;padding:20px;margin-bottom:18px;box-shadow:0 8px 30px #2a14200a}h1{font-size:30px;letter-spacing:-.05em;margin:0 0 8px}h2{margin-top:0}p,.hint{color:#746b73;font-size:13px;line-height:1.6}.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-size:12px;font-weight:800}input,textarea{font:inherit;padding:12px;border:1px solid #e8dce2;border-radius:10px;width:100%;background:#fff}.btn{border:0;background:#d63384;color:#fff;border-radius:10px;padding:12px 16px;font-weight:850;cursor:pointer}.btn.dark{background:#17131a}.btn.red{background:#b32635}.btn:disabled{opacity:.5}.actions{display:flex;gap:10px;flex-wrap:wrap}.notice{padding:12px;border-radius:10px;background:#f9edf2;font-size:13px;margin-top:12px;white-space:pre-wrap}.products{display:grid;gap:10px}.product{display:flex;gap:12px;align-items:center;border:1px solid #f0e4e9;padding:10px;border-radius:12px}.product img{width:64px;height:80px;object-fit:cover;border-radius:8px;background:#f6eef1}.product .info{flex:1;min-width:0}.product strong{display:block}.product small{display:block;color:#746b73;overflow-wrap:anywhere;margin-top:4px}.hide{display:none}.preview{max-width:120px;max-height:150px;object-fit:cover;border-radius:8px;margin-top:8px}@media(max-width:600px){.form{grid-template-columns:1fr}.field.full{grid-column:auto}.product{align-items:flex-start}.product img{width:55px;height:70px}}
+</style></head><body><div class="top">MUSKAN<span>✦</span>FASHION — ADMIN</div>
+<main class="wrap"><section class="panel"><h1>Admin dashboard</h1><p>Sign in with the authorized Google account to manage products. Public visitors can see products without signing in.</p><button id="login" class="btn dark">Continue with Google</button> <button id="logout" class="btn dark hide">Sign out</button><div id="authStatus" class="notice">Not signed in.</div></section>
+<section id="manager" class="panel hide"><h2 id="formTitle">Add a product ✨</h2><form id="productForm" class="form">
+<div class="field"><label for="name">Product name *</label><input id="name" required maxlength="120" placeholder="Royal embroidered lehenga"></div>
+<div class="field"><label for="price">Price (INR) *</label><input id="price" required inputmode="decimal" placeholder="2499"></div>
+<div class="field"><label for="category">Category</label><input id="category" placeholder="Lehenga / Gown / Western / Co-ord"></div>
+<div class="field"><label for="image">Image URL *</label><input id="image" type="url" required placeholder="https://drive.google.com/file/d/.../view"><p class="hint">Google Drive: set sharing to “Anyone with the link — Viewer”. Firebase Storage download URLs are more reliable.</p><img id="preview" class="preview hide" alt="Image preview"></div>
+<div class="field full"><label for="affiliate">Buy Now / Affiliate URL *</label><input id="affiliate" type="url" required placeholder="https://..."></div>
+<div class="field full"><label for="description">Description</label><textarea id="description" rows="3" placeholder="Fabric, work, occasion, sizes…"></textarea></div>
+<div class="field full actions"><button id="save" class="btn" type="submit">Save product</button><button id="cancelEdit" class="btn dark hide" type="button">Cancel edit</button></div>
+</form><div id="formStatus" class="notice hide"></div></section>
+<section id="listPanel" class="panel hide"><h2>Products in Firestore</h2><p>Products saved here should appear on the home page. If not, verify the project and Firestore rules.</p><div id="productList" class="products">Loading…</div></section></main>
 <script type="module">
-  import { initializeApp }
-    from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-
-  import {
-    getAuth,
-    GoogleAuthProvider,
-    signInWithPopup,
-    onAuthStateChanged,
-    signOut
-  } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-
-  import {
-    getFirestore,
-    collection,
-    addDoc,
-    getDocs,
-    deleteDoc,
-    doc,
-    query,
-    orderBy,
-    serverTimestamp
-  } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
-
-  // Your Firebase project configuration
-  const firebaseConfig = {
-    apiKey: "AIzaSyDgdaB0wJeKTHjrYfTqlhvcdloKUBfix9o",
-    authDomain: "muskan-fashion-9000c.firebaseapp.com",
-    projectId: "muskan-fashion-9000c",
-    storageBucket: "muskan-fashion-9000c.firebasestorage.app",
-    messagingSenderId: "300827962330",
-    appId: "1:300827962330:web:e767701d1492a8adebeee3",
-    measurementId: "G-MGVXNE56MF"
-  };
-
-  const ADMIN_EMAIL = "muskanjatav9660@gmail.com";
-
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
-  const provider = new GoogleAuthProvider();
-
-  const $ = id => document.getElementById(id);
-
-  let currentUser = null;
-  let busy = false;
-
-  function showStatus(message, type = "") {
-    $("status").textContent = message;
-    $("status").className = type;
-  }
-
-  function isAllowed(user) {
-    return user &&
-      user.email?.toLowerCase() === ADMIN_EMAIL &&
-      user.emailVerified === true;
-  }
-
-  $("loginBtn").addEventListener("click", async () => {
-    $("loginStatus").textContent = "Google Login हो रहा है...";
-
-    try {
-      provider.setCustomParameters({
-        login_hint: ADMIN_EMAIL,
-        prompt: "select_account"
-      });
-
-      const result = await signInWithPopup(auth, provider);
-
-      if (!isAllowed(result.user)) {
-        await signOut(auth);
-        $("loginStatus").textContent =
-          "Access Denied: केवल अधिकृत Admin Google अकाउंट इस्तेमाल करें।";
-        return;
-      }
-
-      $("loginStatus").textContent = "";
-    } catch (error) {
-      $("loginStatus").textContent =
-        "Login असफल: " + error.message;
-    }
-  });
-
-  $("logoutBtn").addEventListener("click", async () => {
-    await signOut(auth);
-  });
-
-  onAuthStateChanged(auth, async user => {
-    currentUser = isAllowed(user) ? user : null;
-
-    $("loginBox").style.display = currentUser ? "none" : "block";
-    $("dashboard").style.display = currentUser ? "block" : "none";
-    $("loading").style.display = "none";
-
-    if (user && !currentUser) {
-      $("loginStatus").textContent =
-        "यह Google अकाउंट Admin के लिए अधिकृत नहीं है।";
-      try {
-        await signOut(auth);
-      } catch {}
-      return;
-    }
-
-    if (currentUser) {
-      $("adminEmail").textContent =
-        "Logged in: " + currentUser.email;
-      await loadProducts();
-    }
-  });
-
-  $("productForm").addEventListener("submit", async event => {
-    event.preventDefault();
-
-    if (!isAllowed(auth.currentUser) || busy) return;
-
-    const name = $("name").value.trim();
-    const price = Number($("price").value);
-    const image = $("image").value.trim();
-    const affiliate = $("affiliate").value.trim();
-    const description = $("description").value.trim();
-
-    if (!name || !Number.isFinite(price) || price < 0) {
-      showStatus("नाम और सही कीमत दर्ज करें।", "error");
-      return;
-    }
-
-    try {
-      for (const value of [image, affiliate]) {
-        const url = new URL(value);
-        if (url.protocol !== "https:") {
-          throw new Error("Photo और Affiliate Link HTTPS होने चाहिए।");
-        }
-      }
-    } catch (error) {
-      showStatus(error.message || "कृपया सही URLs दर्ज करें।", "error");
-      return;
-    }
-
-    busy = true;
-    $("saveBtn").disabled = true;
-    showStatus("प्रोडक्ट सेव हो रहा है...");
-
-    try {
-      await addDoc(collection(db, "products"), {
-        name,
-        price,
-        image,
-        affiliate,
-        description,
-        createdAt: serverTimestamp()
-      });
-
-      $("productForm").reset();
-      showStatus("प्रोडक्ट सफलतापूर्वक सेव हो गया।", "success");
-      await loadProducts();
-    } catch (error) {
-      showStatus("सेव नहीं हुआ: " + error.message, "error");
-    } finally {
-      busy = false;
-      $("saveBtn").disabled = false;
-    }
-  });
-
-  async function loadProducts() {
-    if (!isAllowed(auth.currentUser)) return;
-
-    const list = $("productList");
-    list.textContent = "लोड हो रहा है...";
-
-    try {
-      const q = query(
-        collection(db, "products"),
-        orderBy("createdAt", "desc")
-      );
-
-      const snapshot = await getDocs(q);
-      list.replaceChildren();
-
-      if (snapshot.empty) {
-        list.textContent = "अभी कोई प्रोडक्ट नहीं है।";
-        return;
-      }
-
-      snapshot.forEach(item => {
-        const data = item.data();
-
-        const row = document.createElement("div");
-        row.className = "product";
-
-        const img = document.createElement("img");
-        img.alt = data.name || "Product";
-        img.loading = "lazy";
-        img.src = data.image || "";
-        img.onerror = () => {
-          img.removeAttribute("src");
-          img.alt = "Image उपलब्ध नहीं";
-        };
-
-        const info = document.createElement("div");
-        info.className = "product-info";
-
-        const title = document.createElement("h3");
-        title.textContent = data.name || "Unnamed Product";
-
-        const price = document.createElement("p");
-        price.textContent = "कीमत: ₹" + (data.price ?? "—");
-
-        const link = document.createElement("a");
-        link.href = data.affiliate || "#";
-        link.textContent = "Affiliate Link खोलें";
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-
-        const del = document.createElement("button");
-        del.className = "delete";
-        del.textContent = "Delete Product";
-
-        del.addEventListener("click", async () => {
-          if (!isAllowed(auth.currentUser)) return;
-
-          if (!confirm(`"${data.name}" को डिलीट करना है?`)) return;
-
-          del.disabled = true;
-
-          try {
-            await deleteDoc(doc(db, "products", item.id));
-            await loadProducts();
-            showStatus("प्रोडक्ट डिलीट हो गया।", "success");
-          } catch (error) {
-            del.disabled = false;
-            showStatus("डिलीट नहीं हुआ: " + error.message, "error");
-          }
-        });
-
-        info.append(title, price, link);
-
-        if (data.description) {
-          const desc = document.createElement("p");
-          desc.textContent = data.description;
-          info.append(desc);
-        }
-
-        info.append(del);
-        row.append(img, info);
-        list.append(row);
-      });
-    } catch (error) {
-      list.textContent = "लोड नहीं हुआ: " + error.message;
-    }
-  }
-</script>
-</body>
-</html>
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyDgdaB0wJeKTHjrYfTqlhvcdloKUBfix9o",authDomain:"muskan-fashion-9000c.firebaseapp.com",projectId:"muskan-fashion-9000c",storageBucket:"muskan-fashion-9000c.firebasestorage.app",messagingSenderId:"300827962330",appId:"1:300827962330:web:e767701d1492a8adebeee3",measurementId:"G-MGVXNE56MF"};
+const ADMIN_EMAIL="muskanjatav9660@gmail.com";
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();
+provider.setCustomParameters({prompt:"select_account"});
+const $=id=>document.getElementById(id);
+let currentUser=null,editingId=null,unsubscribe=null,products=[];
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function driveId(url){let m=String(url||"").match(/drive\.google\.com\/file\/d\/([^/?#]+)/i);if(m)return m[1];m=String(url||"").match(/[?&]id=([^&]+)/i);return m&&/drive\.google\.com/i.test(url)?decodeURIComponent(m[1]):"";}
+function imageUrl(raw){const s=String(raw||"").trim();if(!/^https?:\/\//i.test(s))return "";const id=driveId(s);return id?`https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w1200`:s;}
+function showStatus(id,msg,error=false){const el=$(id);el.textContent=msg;el.classList.remove("hide");el.style.background=error?"#fff0f0":"#f9edf2";}
+function setManager(on){["manager","listPanel"].forEach(id=>$(id).classList.toggle("hide",!on));$("login").classList.toggle("hide",on);$("logout").classList.toggle("hide",!on);}
+$("login").onclick=async()=>{try{await signInWithPopup(auth,provider);}catch(e){showStatus("authStatus",`${e.code||""} ${e.message}`,true);}};
+$("logout").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,user=>{
+  currentUser=user;
+  const allowed=!!user&&user.email===ADMIN_EMAIL&&user.emailVerified;
+  if(user&&!allowed){setManager(false);showStatus("authStatus",`Signed in as ${user.email}, but this account is not authorized. Use ${ADMIN_EMAIL}.`,true);signOut(auth).catch(()=>{});return;}
+  setManager(allowed);
+  if(allowed){showStatus("authStatus",`Signed in as ${user.email}. Admin access enabled.`);if(unsubscribe)unsubscribe();unsubscribe=onSnapshot(collection(db,"products"),snap=>{products=snap.docs.map(d=>({id:d.id,...d.data()}));renderList();},e=>showStatus("authStatus",`Firestore error: ${e.code||e.message}`,true));}
+  else{if(unsubscribe){unsubscribe();unsubscribe=null;}showStatus("authStatus","Not signed in.");}
+});
+function renderList(){
+  const box=$("productList");
+  if(!products.length){box.textContent="No products found in this Firebase project's products collection.";return;}
+  box.innerHTML=products.map(p=>{const img=imageUrl(p.image||p.imageUrl||p.imageURL||"");return `<div class="product"><img src="${esc(img)}" alt="" onerror="this.style.visibility='hidden'"><div class="info"><strong>${esc(p.name||p.title||"Untitled")}</strong><small>₹${esc(p.price??"—")} · ${esc(p.category||"No category")}</small><small>${esc(p.affiliate||p.affiliateLink||"No buy link")}</small></div><div class="actions"><button class="btn dark" data-edit="${esc(p.id)}" type="button">Edit</button><button class="btn red" data-delete="${esc(p.id)}" type="button">Delete</button></div></div>`;}).join("");
+  box.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editProduct(b.dataset.edit));
+  box.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>removeProduct(b.dataset.delete));
+}
+function resetForm(){editingId=null;$("productForm").reset();$("formTitle").textContent="Add a product ✨";$("save").textContent="Save product";$("cancelEdit").classList.add("hide");$("preview").classList.add("hide");}
+function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;editingId=id;["name","price","category","image","affiliate","description"].forEach(k=>$(k).value=p[k]??"");$("formTitle").textContent="Edit product";$("save").textContent="Update product";$("cancelEdit").classList.remove("hide");updatePreview();window.scrollTo({top:0,behavior:"smooth"});}
+async function removeProduct(id){const p=products.find(x=>x.id===id);if(!confirm(`Delete “${p?.name||"this product"}”?`))return;try{await deleteDoc(doc(db,"products",id));showStatus("formStatus","Product deleted.");}catch(e){showStatus("formStatus",`Delete failed: ${e.code||e.message}`,true);}}
+$("cancelEdit").onclick=resetForm;
+function updatePreview(){const url=imageUrl($("image").value);const im=$("preview");if(url){im.src=url;im.classList.remove("hide");im.onerror=()=>im.classList.add("hide");}else im.classList.add("hide");}
+$("image").addEventListener("input",updatePreview);
+$("productForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!currentUser||currentUser.email!==ADMIN_EMAIL){showStatus("formStatus","Admin sign-in required.",true);return;}
+ const rawImage=$("image").value.trim(),affiliate=$("affiliate").value.trim();
+ try{if(!/^https?:\/\//i.test(rawImage)||!/^https?:\/\//i.test(affiliate))throw new Error("Image aur affiliate dono valid http/https URLs hone chahiye.");
+ const data={name:$("name").value.trim(),price:Number($("price").value.replace(/[₹,\s]/g,"")),category:$("category").value.trim(),image:rawImage,affiliate,description:$("description").value.trim(),updatedAt:serverTimestamp()};
+ if(!data.name)throw new Error("Product name required.");
+ if(editingId){await updateDoc(doc(db,"products",editingId),data);showStatus("formStatus","Product updated successfully.");}
+ else{data.createdAt=serverTimestamp();await addDoc(collection(db,"products"),data);showStatus("formStatus","Product uploaded successfully. It should appear on the home page shortly.");}
+ resetForm();
+ }catch(err){showStatus("formStatus",`Save failed: ${err.code||""} ${err.message}`,true);}
+});
+</script></body></html>
